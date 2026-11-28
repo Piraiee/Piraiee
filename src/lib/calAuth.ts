@@ -1,5 +1,7 @@
 const COOKIE_NAME = "piraiee_cal_access";
 const SESSION_TTL_SECONDS = 60 * 60 * 12;
+const INVITE_TOKEN_HASH = "7809f169da41afaceac8018341745d0d641aeaa42cd89c04469aeb97191dbd92";
+const SHORT_INVITE_TOKEN_HASH = "2627924b25eb5b13a6d41493b0b9d990e90f857c3f154363a95de9cda3d4ec61";
 
 export function getCalCookieName() {
   return COOKIE_NAME;
@@ -23,14 +25,38 @@ export async function isValidCalSession(value: string | undefined, secret: strin
   return timingSafeEqual(signature, expected);
 }
 
-export function calCookieOptions() {
-  return {
+export function calCookieOptions(hostname = "") {
+  const options = {
     httpOnly: true,
     maxAge: SESSION_TTL_SECONDS,
     path: "/cal",
     sameSite: "strict" as const,
     secure: true
   };
+
+  return hostname === "piraiee.com" || hostname.endsWith(".piraiee.com")
+    ? { ...options, domain: ".piraiee.com" }
+    : options;
+}
+
+export async function isValidCalInviteToken(value: string | null) {
+  return isValidTokenHash(value, INVITE_TOKEN_HASH);
+}
+
+export async function isValidShortCalInviteToken(value: string | undefined) {
+  return isValidTokenHash(value || null, SHORT_INVITE_TOKEN_HASH);
+}
+
+async function isValidTokenHash(value: string | null, expectedHash: string) {
+  if (!value || value.length > 128) return false;
+
+  const encoded = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", encoded);
+  const actual = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+
+  return timingSafeEqual(actual, expectedHash);
 }
 
 export function timingSafeEqual(left: string, right: string) {

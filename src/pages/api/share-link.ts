@@ -1,13 +1,12 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
+import { isAllowedRequestOrigin } from "../../lib/requestOrigin";
 
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
   const allowedOrigin = env.ALLOWED_ORIGIN || "https://piraiee.com";
-  const origin = request.headers.get("origin");
-
-  if (origin && !isAllowedOrigin(origin, request.url, allowedOrigin)) {
+  if (!isAllowedRequestOrigin(request, allowedOrigin)) {
     return json({ error: "Invalid origin" }, 403);
   }
 
@@ -73,26 +72,6 @@ function validateArticleUrl(value: unknown) {
 function cleanSlug(value: unknown) {
   const slug = typeof value === "string" ? value : "article";
   return slug.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").slice(0, 180) || "article";
-}
-
-function isLocalOrigin(origin: string) {
-  try {
-    const hostname = new URL(origin).hostname;
-    return hostname === "localhost" || hostname === "127.0.0.1";
-  } catch {
-    return false;
-  }
-}
-
-function isAllowedOrigin(origin: string, requestUrl: string, configuredOrigin: string) {
-  try {
-    const normalizedOrigin = new URL(origin).origin;
-    return normalizedOrigin === new URL(requestUrl).origin
-      || normalizedOrigin === new URL(configuredOrigin).origin
-      || isLocalOrigin(origin);
-  } catch {
-    return false;
-  }
 }
 
 function json(body: unknown, status = 200) {

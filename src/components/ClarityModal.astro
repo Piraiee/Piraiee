@@ -1,4 +1,6 @@
 ---
+import FormProtection from "./FormProtection.astro";
+
 const clarityRoles = [
   "Founder / startup",
   "Corporate innovation team",
@@ -90,6 +92,7 @@ const nextSteps = [
         {nextSteps.map((item) => <option value={item}>{item}</option>)}
       </select>
     </label>
+    <FormProtection action="clarity" />
     <p class="clarity-form-status" role="status" aria-live="polite" data-clarity-status></p>
     <button type="submit">Send request</button>
   </form>
@@ -146,6 +149,7 @@ const nextSteps = [
     } catch (error) {
       if (clarityStatus) clarityStatus.textContent = error instanceof Error ? error.message : "Unable to send your request.";
     } finally {
+      window.dispatchEvent(new CustomEvent("piraiee:form-protection-reset", { detail: { form: clarityForm } }));
       if (submitButton) submitButton.disabled = false;
     }
   });

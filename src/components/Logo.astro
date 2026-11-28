@@ -1,1 +1,9 @@
-<span class="logo-mark" aria-hidden="true">A.</span>
+---
+interface Props {
+  tone?: "light" | "dark";
+}
+
+const { tone = "light" } = Astro.props;
+---
+
+<img class="brand-symbol" src={`/assets/brand/folded-p-${tone}.png`} width="28" height="28" alt="" />

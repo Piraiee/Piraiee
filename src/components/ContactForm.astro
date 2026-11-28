@@ -1,4 +1,6 @@
 ---
+import FormProtection from "./FormProtection.astro";
+
 const topics = [
   "Strategic Advisory (long-term)",
   "Clarity Session (60-90 min)",
@@ -48,6 +50,7 @@ const timelines = ["This week", "This month", "Next 3 months", "Just exploring"]
       {timelines.map((timeline) => <option value={timeline}>{timeline}</option>)}
     </select>
   </label>
+  <FormProtection action="contact" />
   <p class="contact-form-status" role="status" aria-live="polite" data-contact-status></p>
   <button type="submit">Start the Conversation</button>
 </form>
@@ -75,6 +78,7 @@ const timelines = ["This week", "This month", "Next 3 months", "Just exploring"]
     } catch (error) {
       if (contactStatus) contactStatus.textContent = error instanceof Error ? error.message : "Unable to send your message.";
     } finally {
+      window.dispatchEvent(new CustomEvent("piraiee:form-protection-reset", { detail: { form: contactForm } }));
       if (submitButton) submitButton.disabled = false;
     }
   });

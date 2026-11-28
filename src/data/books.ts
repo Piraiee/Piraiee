@@ -260,6 +260,13 @@ const rawBooks: Book[] = [
     excerpt: "Some uncertainties are resolvable. The insurance industry’s actuarial tables and the gambler’s roulette wheel both yield to the tools of probability theory."
   },
   {
+    title: "The Startup Community Way: Evolving an Entrepreneurial Ecosystem",
+    author: "Brad Feld & Ian Hathaway",
+    year: "July 28, 2020",
+    href: "https://www.goodreads.com/book/show/50043900-the-startup-community-way",
+    excerpt: "A systems-based guide to understanding how startup communities grow, collaborate, learn, and create lasting entrepreneurial ecosystems."
+  },
+  {
     title: "The Alignment Problem: 'If you're going to read one book on artificial intelligence, this is the one' New York Times",
     author: "Brian Christian",
     year: "2020",

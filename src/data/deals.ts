@@ -53,13 +53,13 @@ const dealCatalog: Deal[] = [
     featuredImage: defaultDealImage
   },
   {
-    slug: "pandadoc",
-    name: "PandaDoc",
-    category: "Documents",
-    summary: "Proposal, contract, and e-signature workflows.",
+    slug: "leadpages",
+    name: "Leadpages",
+    category: "Conversion Marketing",
+    summary: "Marketers deserve to know what works.",
     details:
-      "Create, approve, sign, and track business documents from one operating layer for sales, partnerships, and client work.",
-    href: "https://pandadoc.partnerlinks.io/piraiee",
+      "Leadpages has focused on conversion since 2012, served 400,000 businesses, and rebuilt its platform to help marketers create, test, and improve landing pages that turn traffic into results.",
+    href: "https://try.leadpages.com/hq8zjzl9bwsg",
     featuredImage: defaultDealImage
   },
   {
@@ -200,6 +200,16 @@ const dealCatalog: Deal[] = [
     details:
       "Find prospects, build targeted lists, run outreach, and manage sales engagement from a data-rich go-to-market platform.",
     href: "https://get.apollo.io/piraiee",
+    featuredImage: defaultDealImage
+  },
+  {
+    slug: "amplemarket",
+    name: "Amplemarket",
+    category: "Sales Engagement",
+    summary: "AI-powered prospecting and multichannel outbound sales.",
+    details:
+      "Generate leads, run multichannel outreach, identify buying signals, and improve email deliverability from one AI-powered sales platform built for growing revenue teams.",
+    href: "https://grow.amplemarket.com/Ahmadcode",
     featuredImage: defaultDealImage
   },
   {
@@ -413,23 +423,23 @@ const dealCatalog: Deal[] = [
     featuredImage: defaultDealImage
   },
   {
-    slug: "sitesgpt",
-    name: "SitesGPT",
-    category: "AI Websites",
-    summary: "AI website generation for faster launches.",
+    slug: "spocket",
+    name: "Spocket",
+    category: "E-commerce",
+    summary: "75% OFF All Annual Plans.",
     details:
-      "Generate and publish website drafts quickly when a team needs to test positioning, offers, or a new online presence.",
-    href: "https://affiliate.sitesgpt.com/i6g70yvvwl65",
+      "Choose an annual Spocket plan and receive 75% off for product sourcing, supplier discovery, and dropshipping operations.",
+    href: "https://get.spocket.co/lm83omqd4ixq",
     featuredImage: defaultDealImage
   },
   {
-    slug: "kinetic",
-    name: "Kinetic",
-    category: "Talent",
-    summary: "Staffing support for growing teams.",
+    slug: "supportyourapp",
+    name: "SupportYourApp",
+    category: "Customer Support",
+    summary: "Agentic AI and human support for growing tech companies.",
     details:
-      "Explore talent and staffing support for teams that need reliable execution capacity without slowing down hiring cycles.",
-    href: "https://partners.kineticstaff.com/9jif3n1f2hit",
+      "Launch secure, 24/7 customer support from one week with agentic AI and experienced teams across chat, email, and voice. Start with one agent, scale across 60+ languages, and pay for the support you use.",
+    href: "https://try.supportyourapp.com/37j2ps4169fj",
     featuredImage: defaultDealImage
   },
   {
@@ -507,7 +517,7 @@ const dealCatalog: Deal[] = [
 const prioritizedDealSlugs = [
   "bolt-for-business",
   "cic-warsaw",
-  "pandadoc",
+  "leadpages",
   "deel",
   "elevenlabs"
 ] as const;
@@ -515,6 +525,11 @@ const prioritizedDealSlugs = [
 const dealPriority = new Map<string, number>(
   prioritizedDealSlugs.map((slug, index) => [slug, index] as const)
 );
+
+const dealAlphabeticalSortKey = new Map<string, string>([
+  ["apollo", "Apollo 0"],
+  ["amplemarket", "Apollo 1"]
+]);
 
 export const deals = [...dealCatalog].sort((a, b) => {
   const aPriority = dealPriority.get(a.slug);
@@ -526,5 +541,8 @@ export const deals = [...dealCatalog].sort((a, b) => {
     return aPriority - bPriority;
   }
 
-  return a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+  const aSortKey = dealAlphabeticalSortKey.get(a.slug) ?? a.name;
+  const bSortKey = dealAlphabeticalSortKey.get(b.slug) ?? b.name;
+
+  return aSortKey.localeCompare(bSortKey, "en", { sensitivity: "base" });
 });

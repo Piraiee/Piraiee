@@ -1,0 +1,9 @@
+# Permanent legacy and canonical URL redirects for prerendered pages.
+/home / 301
+/home/ / 301
+/book /books/ 301
+/book/ /books/ 301
+/blog/foreign-startups-seek-growth-in-the-polish-market-overcoming-bureaucracy-and-regulatory-fl /blog/foreign-startups-seek-growth-in-the-polish-market-overcoming-bureaucracy-and-regulatory-flux/ 301
+/blog/foreign-startups-seek-growth-in-the-polish-market-overcoming-bureaucracy-and-regulatory-fl/ /blog/foreign-startups-seek-growth-in-the-polish-market-overcoming-bureaucracy-and-regulatory-flux/ 301
+/blog/:slug /blog/:slug/ 301
+/deals/:slug /deals/:slug/ 301

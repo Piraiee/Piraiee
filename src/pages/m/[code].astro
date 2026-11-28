@@ -1,0 +1,37 @@
+---
+import { env } from "cloudflare:workers";
+import {
+  calCookieOptions,
+  createCalSession,
+  getCalCookieName,
+  isValidShortCalInviteToken
+} from "../../lib/calAuth";
+
+export const prerender = false;
+
+const isValidCode = await isValidShortCalInviteToken(Astro.params.code);
+if (!isValidCode || !env.CAL_AUTH_SECRET) {
+  return new Response("Not found", {
+    status: 404,
+    headers: {
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow, noarchive"
+    }
+  });
+}
+
+Astro.cookies.set(
+  getCalCookieName(),
+  await createCalSession(env.CAL_AUTH_SECRET),
+  calCookieOptions(Astro.url.hostname)
+);
+
+return new Response(null, {
+  status: 303,
+  headers: {
+    "Cache-Control": "no-store",
+    "Location": "https://piraiee.com/cal/",
+    "X-Robots-Tag": "noindex, nofollow, noarchive"
+  }
+});
+---

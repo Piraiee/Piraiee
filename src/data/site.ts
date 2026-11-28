@@ -18,7 +18,7 @@ export const site = {
 export const partnerLogos = [
   { label: "CIC", src: "/assets/logos/cic.png", width: 360, height: 120 },
   { label: "Techstars Startup Digest", src: "/assets/logos/techstars-startup-digest.png", width: 360, height: 120 },
-  { label: "Venture Cafe Global Institute", src: "/assets/logos/venture-cafe-global-institute.png", width: 160, height: 155 },
+  { label: "Yelow", src: "/assets/logos/yelow.png", width: 256, height: 256 },
   { label: "Startup Grind", src: "/assets/logos/startupgrind.png", width: 360, height: 120 }
 ];
 

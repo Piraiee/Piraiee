@@ -133,7 +133,9 @@ function saveSubmission_(id, formName, payload, fields, attachment) {
     values[humanize_(key)] = fields[key];
   });
 
-  const rowValues = headers.map(function (header) { return values[header] == null ? "" : values[header]; });
+  const rowValues = headers.map(function (header) {
+    return safeSheetValue_(values[header] == null ? "" : values[header]);
+  });
   sheet.appendRow(rowValues);
   const rowNumber = sheet.getLastRow();
   sheet.getRange(rowNumber, 1, 1, headers.length).setWrap(true);
@@ -200,7 +202,7 @@ function sendNotification_(id, formName, payload, fields, attachment) {
     to: NOTIFICATION_EMAIL,
     replyTo: payload.email || NOTIFICATION_EMAIL,
     name: "piraiee.com",
-    subject: "[piraiee.com] " + formName + " #" + id + " from " + (payload.name || "Unknown sender"),
+    subject: "[piraiee.com] " + formName + " #" + id,
     body: rows.map(function (row) { return row[0] + ": " + row[1]; }).join("\n"),
     htmlBody: '<div style="font-family:Arial,sans-serif;max-width:720px"><h2 style="color:#0B0D10">' +
       escapeHtml_(formName) + '</h2><table style="border-collapse:collapse;width:100%">' + htmlRows + "</table></div>"
@@ -242,6 +244,12 @@ function escapeHtml_(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
+}
+
+function safeSheetValue_(value) {
+  if (typeof value === "number" || typeof value === "boolean") return value;
+  const text = String(value == null ? "" : value);
+  return /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
 }
 
 function json_(body) {

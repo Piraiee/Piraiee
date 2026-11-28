@@ -1,4 +1,6 @@
 ---
+import FormProtection from "./FormProtection.astro";
+
 const meetingSources = ["Startup Grind", "Venture Cafe", "Google for Startups", "Pitch Me Baby", "Other"];
 const industries = [
   "AI and automation",
@@ -83,6 +85,7 @@ const stages = ["Idea", "MVP", "Early users", "Revenue", "Scaling"];
       <input name="privacy_consent" type="checkbox" value="I agree" required />
       <span>I agree to the processing of my information for evaluating this request, as described in the <a href="/privacy/" target="_blank">Privacy Policy</a>.</span>
     </label>
+    <FormProtection action="pitch" />
     <p class="pitch-form-status" role="status" aria-live="polite" data-pitch-status></p>
     <button type="submit">Submit startup</button>
   </form>
@@ -177,6 +180,7 @@ const stages = ["Idea", "MVP", "Early users", "Revenue", "Scaling"];
     } catch (error) {
       if (pitchStatus) pitchStatus.textContent = error instanceof Error ? error.message : "Unable to send your request.";
     } finally {
+      window.dispatchEvent(new CustomEvent("piraiee:form-protection-reset", { detail: { form: pitchForm } }));
       if (submitButton) submitButton.disabled = false;
     }
   });

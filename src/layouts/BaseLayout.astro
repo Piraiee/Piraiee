@@ -1,6 +1,9 @@
 ---
 import { navItems, site } from "../data/site";
+import { seoDescription, seoDocumentTitle, seoTitleText } from "../lib/seo";
 import SocialIcon from "../components/SocialIcon.astro";
+import Logo from "../components/Logo.astro";
+import SiteIcons from "../components/SiteIcons.astro";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
@@ -39,12 +42,19 @@ const {
   mobileBackLabel = "Back"
 } = Astro.props;
 
-const pageTitle = title === site.name ? `${site.name} | ${site.domain}` : `${title} | ${site.name}`;
+const pageTitle = seoDocumentTitle(title, site.name, site.domain);
+const metaTitle = seoTitleText(title);
+const metaDescription = seoDescription(description);
 const canonical = new URL(Astro.url.pathname, site.url).toString();
-const absoluteImage = new URL(image, site.url).toString();
+const socialImage = new URL(image, site.url);
+if (socialImage.origin === site.url && socialImage.pathname.startsWith("/social/")) {
+  socialImage.searchParams.set("v", "folded-p");
+}
+const absoluteImage = socialImage.toString();
 const pathname = Astro.url.pathname;
 
 const personId = `${site.url}/#person`;
+const brandId = `${site.url}/#brand`;
 const websiteId = `${site.url}/#website`;
 const webpageId = `${canonical}#webpage`;
 const primaryImageId = `${canonical}#primaryimage`;
@@ -54,8 +64,21 @@ const person = {
   name: site.name,
   url: site.url,
   image: new URL("/assets/brand/ahmad-piraiee-portrait-new.png", site.url).toString(),
+  brand: { "@id": brandId },
   sameAs: site.socials.map((item) => item.href),
   jobTitle: "Strategist, venture builder, and execution partner"
+};
+const brand = {
+  "@type": "Brand",
+  "@id": brandId,
+  name: site.domain,
+  url: site.url,
+  logo: {
+    "@type": "ImageObject",
+    url: new URL("/assets/brand/folded-p-logo.png", site.url).toString(),
+    width: 512,
+    height: 512
+  }
 };
 const website = {
   "@type": "WebSite",
@@ -80,8 +103,8 @@ const webPage = {
   "@id": webpageId,
   url: canonical,
   name: pageTitle,
-  headline: title,
-  description,
+  headline: metaTitle,
+  description: metaDescription,
   image: { "@id": primaryImageId },
   primaryImageOfPage: { "@id": primaryImageId },
   inLanguage: "en",
@@ -93,8 +116,8 @@ const article = schemaType === "BlogPosting" ? {
   "@type": "BlogPosting",
   "@id": `${canonical}#article`,
   url: canonical,
-  headline: title,
-  description,
+  headline: metaTitle,
+  description: metaDescription,
   image: { "@id": primaryImageId },
   datePublished: publishedTime,
   dateModified: modifiedTime || publishedTime,
@@ -104,7 +127,7 @@ const article = schemaType === "BlogPosting" ? {
   author: { "@id": personId },
   publisher: { "@id": personId }
 } : null;
-const graph: unknown[] = [website, person, primaryImage, webPage];
+const graph: unknown[] = [website, person, brand, primaryImage, webPage];
 if (article) graph.push(article);
 const jsonLd = {
   "@context": "https://schema.org",
@@ -118,23 +141,23 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     <meta name="robots" content={robots} />
     <meta name="author" content={site.name} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <SiteIcons />
+    <link rel="preconnect" href="https://challenges.cloudflare.com" />
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <meta name="theme-color" content="#0B0D10" />
     <meta property="og:type" content={schemaType === "BlogPosting" ? "article" : "website"} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content={site.domain} />
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={metaTitle} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={absoluteImage} />
     <meta property="og:image:secure_url" content={absoluteImage} />
-    <meta property="og:image:type" content={absoluteImage.endsWith(".jpg") || absoluteImage.endsWith(".jpeg") ? "image/jpeg" : "image/png"} />
+    <meta property="og:image:type" content={/\.jpe?g$/i.test(socialImage.pathname) ? "image/jpeg" : "image/png"} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
@@ -143,8 +166,8 @@ const jsonLd = {
     {schemaType === "BlogPosting" && section && <meta property="article:section" content={section} />}
     {schemaType === "BlogPosting" && <meta property="article:author" content={site.url} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={metaTitle} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={absoluteImage} />
     <meta name="twitter:image:alt" content={imageAlt} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -161,9 +184,9 @@ const jsonLd = {
         </a>
       )}
       <div class="nav-shell">
-        <div class="brand wordmark header-wordmark" aria-label="piraiee.com">
-          <span class="wordmark-slash" aria-hidden="true">/</span><span class="wordmark-type" aria-hidden="true">piraiee.com</span>
-        </div>
+        <a class="brand header-wordmark" href="/" aria-label="piraiee.com home">
+          <Logo /><span>{site.domain}</span>
+        </a>
         <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-menu-toggle>
           <span aria-hidden="true"></span>
         </button>
@@ -198,7 +221,7 @@ const jsonLd = {
           {site.socials.map((item) => <SocialIcon label={item.label} href={item.href} />)}
         </div>
       </div>
-      <p class="copyright">©1998-2026 piraiee.com · all rights reserved</p>
+      <p class="copyright">©1998-2027 <a class="footer-brand" href="/"><Logo />{site.domain}</a> · all rights reserved</p>
     </footer>
     <aside class="cookie-consent" data-cookie-consent hidden aria-label="Cookie preferences">
       <div>
@@ -246,6 +269,19 @@ const jsonLd = {
       const syncFormSuccessModalLock = () => {
         document.documentElement.classList.toggle("modal-open", Boolean(document.querySelector("dialog[open]")));
       };
+      const resetFormProtection = (form: HTMLFormElement) => {
+        form.querySelectorAll<HTMLInputElement>("[data-form-started-at]").forEach((input) => {
+          input.value = String(Date.now());
+        });
+        const turnstileWidget = form.querySelector<HTMLElement>(".cf-turnstile");
+        const turnstileApi = (window as Window & { turnstile?: { reset: (widget?: HTMLElement) => void } }).turnstile;
+        if (turnstileWidget && turnstileApi) turnstileApi.reset(turnstileWidget);
+      };
+      document.querySelectorAll<HTMLFormElement>('form[action="/api/lead"]').forEach((form) => resetFormProtection(form));
+      window.addEventListener("piraiee:form-protection-reset", (event) => {
+        const form = event instanceof CustomEvent ? event.detail?.form : null;
+        if (form instanceof HTMLFormElement) resetFormProtection(form);
+      });
       const closeFormSuccessModal = () => {
         if (formSuccessModal instanceof HTMLDialogElement) formSuccessModal.close();
       };

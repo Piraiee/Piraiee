@@ -1,0 +1,35 @@
+---
+import { env } from "cloudflare:workers";
+import { TURNSTILE_TEST_SITE_KEY, isLocalHostname } from "../lib/leadProtection";
+
+type Props = {
+  action: "contact" | "clarity" | "pitch" | "feedback" | "calendar";
+  callback?: string;
+};
+
+const { action, callback } = Astro.props;
+const siteKey = isLocalHostname(Astro.url.hostname)
+  ? TURNSTILE_TEST_SITE_KEY
+  : env.TURNSTILE_SITE_KEY;
+---
+
+<div class="form-honeypot" aria-hidden="true">
+  <label>
+    <span>Leave this field empty</span>
+    <input name="company_fax" type="text" tabindex="-1" autocomplete="off" />
+  </label>
+</div>
+<input type="hidden" name="form_started_at" value="" data-form-started-at />
+<div class="form-turnstile">
+  <div
+    class="cf-turnstile"
+    data-sitekey={siteKey}
+    data-action={action}
+    data-appearance="interaction-only"
+    data-theme="auto"
+    data-size="flexible"
+    data-retry="auto"
+    data-refresh-expired="auto"
+    data-callback={callback}
+  ></div>
+</div>

@@ -143,17 +143,9 @@ textarea {
   width: max-content;
 }
 
-.wordmark {
-  color: var(--ink);
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 850;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
 .header-wordmark {
   color: #5e6877;
+  gap: 7px;
   font-size: 12px;
   font-weight: 620;
   letter-spacing: 0.02em;
@@ -161,36 +153,10 @@ textarea {
   text-transform: none;
 }
 
-.wordmark-slash,
-.wordmark-type {
-  display: inline-block;
-}
-
-.wordmark-slash {
-  margin-right: 1px;
-}
-
-.wordmark-type {
-  animation: wordmark-type-in 650ms steps(11, end) 140ms both;
-  overflow: hidden;
-  white-space: nowrap;
-  width: 0;
-}
-
-@keyframes wordmark-type-in {
-  to { width: 11ch; }
-}
-
-.brand-picture {
-  display: block;
-  line-height: 0;
-}
-
 .brand-symbol {
-  height: 40px;
-  object-fit: contain;
-  object-position: left center;
-  width: 150px;
+  flex: none;
+  height: 28px;
+  width: 28px;
 }
 
 .menu-toggle {
@@ -498,8 +464,10 @@ button:hover {
   max-width: 86%;
 }
 
-.trusted-logo img[alt^="Venture Cafe"] {
-  filter: brightness(0.74) contrast(1.18);
+.trusted-logo img[src$="/yelow.png"] {
+  /* Match the gray wordmarks and blend the light tile into the page. */
+  filter: grayscale(1) brightness(1.12) contrast(0.4) brightness(1.43);
+  mix-blend-mode: multiply;
 }
 
 .split-section,
@@ -1803,6 +1771,20 @@ p {
   min-height: 1.4em;
 }
 
+.form-honeypot {
+  height: 1px;
+  left: -10000px;
+  overflow: hidden;
+  position: absolute;
+  top: auto;
+  width: 1px;
+}
+
+.form-turnstile {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
 input,
 select,
 textarea {
@@ -2278,6 +2260,18 @@ textarea {
   margin: 0;
 }
 
+.footer-brand {
+  align-items: center;
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.footer-brand .brand-symbol {
+  height: 20px;
+  width: 20px;
+}
+
 .footer-line p {
   color: var(--muted);
   font-size: 14px;
@@ -2442,7 +2436,9 @@ textarea {
   }
 
   .site-header.menu-open .nav-shell .brand {
-    display: none;
+    display: inline-flex;
+    grid-column: 1;
+    grid-row: 1;
   }
 
   .menu-toggle {
@@ -3048,16 +3044,6 @@ textarea {
     min-height: calc(100svh - 20px);
   }
 
-  .wordmark span:last-child {
-    font-size: 13px;
-  }
-
-  .brand-symbol {
-    height: 28px;
-    object-position: center;
-    width: 28px;
-  }
-
   .home-first-screen {
     padding-bottom: 34px;
   }
@@ -3426,10 +3412,6 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 
-  .wordmark-type {
-    animation: none;
-    width: 11ch;
-  }
 }
 
 /* Commands stay calm and legible across every component variant. */
@@ -3650,7 +3632,8 @@ button,
 
 .cal-shell {
   margin: 0 auto;
-  max-width: 1600px;
+  /* Match Cal.com's desktop booker width so the page and embed share one column. */
+  max-width: 1192px;
   min-height: 100vh;
   padding: clamp(28px, 4vw, 68px);
 }
@@ -3728,15 +3711,58 @@ button,
 }
 
 .cal-embed-frame {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(11, 16, 32, 0.12);
-  border-radius: 22px;
-  box-shadow: 0 24px 70px rgba(32, 43, 65, 0.1);
+  /* Cal.com renders its own card. Avoid a second card and global section gutters. */
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  max-width: none;
+  overflow: visible;
+  padding-inline: 0;
+}
+
+/* Cal.com's desktop availability view reserves an 80px branded footer canvas.
+   Crop only that settled view; expanded booking steps keep their full height. */
+.cal-embed-frame[data-compact="true"] {
   overflow: hidden;
 }
 
 .cal-embed {
   width: 100%;
+}
+
+.cal-embed-attribution {
+  align-items: center;
+  color: #6d727d;
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: center;
+  letter-spacing: 0.02em;
+  margin: 14px 0 0;
+}
+
+.cal-embed-frame[data-compact="true"] + .cal-embed-attribution {
+  display: flex;
+}
+
+.cal-embed-attribution::before,
+.cal-embed-attribution::after {
+  background: rgba(109, 114, 125, 0.28);
+  content: "";
+  height: 1px;
+  width: clamp(24px, 4vw, 64px);
+}
+
+.cal-embed-attribution a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.cal-embed-attribution a:hover {
+  color: #0b1020;
 }
 
 .cal-noscript {
@@ -3769,45 +3795,12 @@ button,
   max-width: 540px;
 }
 
-.cal-lock-form label {
-  color: #6d727d;
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  margin-bottom: 10px;
-  text-transform: uppercase;
+.cal-lock-form .form-turnstile {
+  margin: 0 0 18px;
+  min-height: 68px;
 }
 
-.cal-password-field {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.cal-password-input {
-  min-width: 0;
-  position: relative;
-}
-
-.cal-password-field input {
-  background: #fff;
-  border: 1px solid rgba(11, 16, 32, 0.18);
-  border-radius: 12px;
-  color: #0b1020;
-  font: inherit;
-  min-width: 0;
-  padding: 15px 52px 15px 17px;
-  width: 100%;
-}
-
-.cal-password-field input:focus {
-  border-color: #0b1020;
-  box-shadow: 0 0 0 3px rgba(11, 16, 32, 0.1);
-  outline: none;
-}
-
-.cal-password-field .cal-submit {
+.cal-lock-form .cal-submit {
   background: #0b1020;
   border: 1px solid #0b1020;
   border-radius: 12px;
@@ -3815,54 +3808,25 @@ button,
   cursor: pointer;
   font: inherit;
   font-weight: 700;
+  min-height: 54px;
   padding: 15px 22px;
+  transition: opacity 160ms ease, transform 160ms ease;
+  width: 100%;
 }
 
-.cal-password-field .cal-submit:hover {
+.cal-lock-form .cal-submit:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
-.cal-password-field .cal-password-toggle {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: #6d727d;
-  cursor: pointer;
-  display: flex;
-  height: 40px;
-  justify-content: center;
-  padding: 0;
-  position: absolute;
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 40px;
-}
-
-.cal-password-toggle:hover {
-  background: rgba(11, 16, 32, 0.06);
-  color: #0b1020;
-}
-
-.cal-password-toggle:focus-visible {
+.cal-lock-form .cal-submit:focus-visible {
   box-shadow: 0 0 0 3px rgba(11, 16, 32, 0.12);
   outline: 2px solid #0b1020;
   outline-offset: 1px;
 }
 
-.cal-password-toggle svg {
-  height: 21px;
-  width: 21px;
-}
-
-.cal-eye-hide,
-.cal-password-toggle[aria-pressed="true"] .cal-eye-show {
-  display: none;
-}
-
-.cal-password-toggle[aria-pressed="true"] .cal-eye-hide {
-  display: block;
+.cal-lock-form .cal-submit:disabled {
+  cursor: wait;
+  opacity: 0.55;
 }
 
 .cal-error {
@@ -3910,13 +3874,8 @@ button,
     padding: 42px 24px;
   }
 
-  .cal-password-field {
-    grid-template-columns: 1fr;
-  }
-
-  .cal-password-field .cal-submit {
-    min-height: 54px;
-    width: 100%;
+  .cal-lock-form .form-turnstile {
+    overflow: hidden;
   }
 }
 

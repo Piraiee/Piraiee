@@ -14,10 +14,11 @@ binding = "ASSETS"
 
 [vars]
 ALLOWED_ORIGIN = "https://piraiee.com"
+TURNSTILE_SITE_KEY = "0x4AAAAAAEPE_Pc-ZtpuAYKc"
 
 # Add these with `wrangler secret bulk .dev.vars`; never commit their values:
 # GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/.../exec"
 # GOOGLE_SCRIPT_SECRET = "..."
-# TURNSTILE_SECRET_KEY = "..."
-# CAL_PAGE_PASSWORD = "..."
-# CAL_AUTH_SECRET = "..."
+# TURNSTILE_SECRET_KEY is stored with `wrangler secret put TURNSTILE_SECRET_KEY`.
+# CAL_AUTH_SECRET signs the short-lived calendar verification session.
+# TURNSTILE_SECRET_KEY protects forms and calendar access from automated abuse.

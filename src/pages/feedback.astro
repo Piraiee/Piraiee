@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import FormProtection from "../components/FormProtection.astro";
 
 const meetingSources = ["Startup Grind", "Venture Cafe", "Google for Startups", "Pitch Me Baby", "Other"];
 const stages = ["Idea", "MVP", "Early users", "Revenue", "Scaling", "Corporate initiative"];
@@ -128,6 +129,7 @@ const statements = [
         <input name="privacy_consent" type="checkbox" value="I agree" required />
         <span>I agree to the processing of my information for evaluating mentoring outcomes and, only where permitted above, publishing my testimonial. See the <a href="/privacy/" target="_blank">Privacy Policy</a>.</span>
       </label>
+      <FormProtection action="feedback" />
 
       <p class="feedback-status feedback-wide-field" role="status" aria-live="polite" data-feedback-status></p>
       <button class="feedback-submit feedback-wide-field" type="submit">Send feedback</button>
@@ -159,6 +161,7 @@ const statements = [
     } catch (error) {
       if (feedbackStatus) feedbackStatus.textContent = error instanceof Error ? error.message : "Unable to send your feedback.";
     } finally {
+      window.dispatchEvent(new CustomEvent("piraiee:form-protection-reset", { detail: { form: feedbackForm } }));
       if (submitButton) submitButton.disabled = false;
     }
   });

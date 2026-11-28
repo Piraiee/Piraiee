@@ -15,8 +15,8 @@ const { deal } = Astro.props;
 <BaseLayout
   title={`${deal.name} Deal`}
   description={`${deal.summary} ${deal.details}`}
-  image="/social/core/deals-landscape.png"
-  imageAlt={`${deal.name} — curated offer on piraiee.com`}
+  image={`/social/deals/${deal.slug}.png`}
+  imageAlt={`${deal.name} deal — social preview card`}
 >
   <article class="article deal-article">
     <p class="eyebrow">{deal.category}</p>
