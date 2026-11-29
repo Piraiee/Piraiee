@@ -7,9 +7,12 @@ import { posts } from "../data/posts";
 import { partnerLogos } from "../data/site";
 import { seo } from "../data/seo";
 
+const homepageDeals = ["bolt-for-business", "elevenlabs", "leadpages", "deel"]
+  .flatMap((slug) => deals.find((deal) => deal.slug === slug) ?? []);
+
 const homepageDealTitles: Record<string, [string, string]> = {
   "Bolt for Business": ["Bolt for", "Business"],
-  "CIC Warsaw": ["CIC", "Warsaw"],
+  ElevenLabs: ["Eleven", "Labs"],
   Leadpages: ["Lead", "pages"],
   SocialBee: ["Social", "Bee"]
 };
@@ -174,7 +177,7 @@ const homeBooks = [
   </div>
   <div class="deal-grid home-deal-grid">
     {
-      deals.slice(0, 4).map((deal) => {
+      homepageDeals.map((deal) => {
         const [lineOne, lineTwo] = getHomepageDealTitle(deal.name);
         return (
           <article class="home-deal-card">

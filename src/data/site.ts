@@ -16,7 +16,7 @@ export const site = {
 };
 
 export const partnerLogos = [
-  { label: "CIC", src: "/assets/logos/cic.png", width: 360, height: 120 },
+  { label: "StartSmart Central & Eastern Europe", src: "/assets/logos/startsmart-cee.jpg", width: 720, height: 170 },
   { label: "Techstars Startup Digest", src: "/assets/logos/techstars-startup-digest.png", width: 360, height: 120 },
   { label: "Yelow", src: "/assets/logos/yelow.png", width: 256, height: 256 },
   { label: "Startup Grind", src: "/assets/logos/startupgrind.png", width: 360, height: 120 }

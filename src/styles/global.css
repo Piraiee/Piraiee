@@ -464,7 +464,8 @@ button:hover {
   max-width: 86%;
 }
 
-.trusted-logo img[src$="/yelow.png"] {
+.trusted-logo img[src$="/yelow.png"],
+.trusted-logo img[src$="/startsmart-cee.jpg"] {
   /* Match the gray wordmarks and blend the light tile into the page. */
   filter: grayscale(1) brightness(1.12) contrast(0.4) brightness(1.43);
   mix-blend-mode: multiply;
@@ -958,7 +959,7 @@ p {
 .home-book-list .book-row { min-height: 112px; padding-block: 25px; }
 .home-book-list .book-row > div { min-width: 0; }
 .book-row-heading { align-items: baseline; display: flex; gap: 24px; min-width: 0; }
-.home-book-list .book-row h2 { flex: 0 0 auto; margin: 0; }
+.home-book-list .book-row h2 { flex: 0 0 auto; margin: 0; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .home-book-list .book-row-heading p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-book-list .book-row-heading p::after { content: none; }
 .home-book-list .book-excerpt { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; margin: 8px 0 0; overflow: hidden; text-overflow: ellipsis; text-transform: none; white-space: nowrap; }
@@ -2784,7 +2785,8 @@ textarea {
     row-gap: 8px;
   }
 
-  .book-row-heading h2 {
+  .book-row-heading h2,
+  .home-book-list .book-row h2 {
     flex-basis: 100%;
   }
 
@@ -3480,6 +3482,35 @@ button,
   display: grid;
   gap: 18px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.feedback-name-grid > label,
+.feedback-field-grid > label {
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+}
+
+.feedback-name-grid input,
+.feedback-field-grid input,
+.feedback-form select {
+  height: 58px;
+}
+
+.feedback-form select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6' fill='none' stroke='%230b1020' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 16px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  padding-inline-end: 44px;
+}
+
+@media (forced-colors: active) {
+  .feedback-form select {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 16px;
+  }
 }
 
 .feedback-form fieldset {

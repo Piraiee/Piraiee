@@ -43,16 +43,6 @@ const dealCatalog: Deal[] = [
     featuredImage: defaultDealImage
   },
   {
-    slug: "cic-warsaw",
-    name: "CIC Warsaw",
-    category: "Workspace",
-    summary: "Startup workspace access in Warsaw.",
-    details:
-      "Request access to CIC Warsaw, meet the community, and test a professional workspace built around founders and innovation teams.",
-    href: "https://15ii.share.hsforms.com/2TWpPGNxkTlG320nYTMS6ww",
-    featuredImage: defaultDealImage
-  },
-  {
     slug: "leadpages",
     name: "Leadpages",
     category: "Conversion Marketing",
@@ -516,7 +506,6 @@ const dealCatalog: Deal[] = [
 
 const prioritizedDealSlugs = [
   "bolt-for-business",
-  "cic-warsaw",
   "leadpages",
   "deel",
   "elevenlabs"

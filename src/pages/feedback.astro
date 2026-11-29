@@ -1,8 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FormProtection from "../components/FormProtection.astro";
+import { feedbackMeetingSourceMaxLength } from "../lib/leadProtection";
 
-const meetingSources = ["Startup Grind", "Venture Cafe", "Google for Startups", "Pitch Me Baby", "Other"];
 const stages = ["Idea", "MVP", "Early users", "Revenue", "Scaling", "Corporate initiative"];
 const ratings = ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"];
 const statements = [
@@ -68,10 +68,7 @@ const statements = [
         </label>
         <label>
           <span>Where did we meet?</span>
-          <select name="meeting_source" required>
-            <option value="" selected disabled>Select an option</option>
-            {meetingSources.map((item) => <option value={item}>{item}</option>)}
-          </select>
+          <input name="meeting_source" type="text" placeholder="Event, place, or online" maxlength={feedbackMeetingSourceMaxLength} required />
         </label>
         <label>
           <span>What stage is your startup currently in?</span>

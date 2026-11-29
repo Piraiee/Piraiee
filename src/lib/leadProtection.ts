@@ -1,5 +1,6 @@
 export const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
 export const TURNSTILE_TEST_SECRET_KEY = "1x0000000000000000000000000000000AA";
+export const feedbackMeetingSourceMaxLength = 120;
 
 export const leadFormConfigs = {
   "piraiee.com/contact": {
@@ -170,11 +171,15 @@ export function validateLeadSubmission(form: FormData, referer: string, now = Da
 
   if (source === "piraiee.com/feedback") {
     topic = "Mentoring Session Feedback";
+    const meetingSource = value(form, "meeting_source");
     const ratingKeys = ["priorities", "narrative", "market", "strategy", "confidence", "next_steps", "actionable", "respectful"];
     if (
       !value(form, "first_name")
       || !value(form, "last_name")
-      || !meetingSources.has(value(form, "meeting_source"))
+      || !meetingSource
+      || meetingSource.length > feedbackMeetingSourceMaxLength
+      || /[\r\n\u2028\u2029]/.test(meetingSource)
+      || form.getAll("meeting_source").length !== 1
       || !clarityStages.has(value(form, "stage"))
       || ratingKeys.some((key) => !ratings.has(value(form, `rating_${key}`)))
       || !testimonialPermissions.has(value(form, "testimonial_permission"))
