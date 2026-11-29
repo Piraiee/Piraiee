@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 from pathlib import Path
@@ -128,10 +129,27 @@ def create_card(path: Path, label: str, title: str, mark: Image.Image, subtitle:
     image.save(path, format="PNG", optimize=True)
 
 
+def generate_writing_cards(posts: list[dict], mark: Image.Image) -> None:
+    for post in posts:
+        create_card(
+            ROOT / "public" / "social" / "blog" / f"{post['slug']}.png",
+            f"/ WRITING / {post['category']} / {post['date']}",
+            post["title"],
+            mark,
+        )
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--writing-only", action="store_true", help="Only regenerate the article share previews.")
+    args = parser.parse_args()
     content = load_content()
     with Image.open(BRAND_MARK) as logo:
         mark = logo.convert("RGBA").resize((33, 33), Image.Resampling.LANCZOS)
+    if args.writing_only:
+        generate_writing_cards(content["posts"], mark)
+        print(f"Generated {len(content['posts'])} Writing social cards.")
+        return
     for slug, label, title, subtitle in CORE_CARDS:
         core = ROOT / "public" / "social" / "core"
         create_card(core / f"{slug}-landscape.png", label, title, mark, subtitle)
@@ -150,13 +168,7 @@ def main() -> None:
             stamp_brand(variant, mark, domain_left, center_y)
             variant.save(path, format="PNG", optimize=True)
 
-    for post in content["posts"]:
-        create_card(
-            ROOT / "public" / "social" / "blog" / f"{post['slug']}.png",
-            f"/ WRITING / {post['category']} / {post['date']}",
-            post["title"],
-            mark,
-        )
+    generate_writing_cards(content["posts"], mark)
 
     for deal in content["deals"]:
         create_card(

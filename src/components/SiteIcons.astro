@@ -1,10 +1,11 @@
 ---
-const iconRevision = "folded-p";
+const tabIconRevision = "folded-p-transparent";
+const appIconRevision = "folded-p";
 ---
 
-<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 256x256" />
-<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-piraiee-light.png" media="(prefers-color-scheme: light)" />
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-piraiee-dark.png" media="(prefers-color-scheme: dark)" />
-<link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon.png?v=${iconRevision}`} />
-<link rel="manifest" href={`/site.webmanifest?v=${iconRevision}`} />
+<link rel="icon" href={`/favicon.ico?v=${tabIconRevision}`} sizes="16x16 32x32 48x48 256x256" />
+<link rel="icon" type="image/png" sizes="48x48" href={`/favicon-piraiee-light.png?v=${tabIconRevision}`} media="(prefers-color-scheme: light)" />
+<link rel="icon" type="image/png" sizes="48x48" href={`/favicon-piraiee-dark.png?v=${tabIconRevision}`} media="(prefers-color-scheme: dark)" />
+<link rel="icon" type="image/svg+xml" sizes="any" href={`/favicon.svg?v=${tabIconRevision}`} />
+<link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon.png?v=${appIconRevision}`} />
+<link rel="manifest" href={`/site.webmanifest?v=${appIconRevision}`} />

@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ArticleShare from "../../components/ArticleShare.astro";
 import { posts } from "../../data/posts";
 import { articleSeoDescription } from "../../lib/seo";
+import { relatedWriting, writingFormat } from "../../lib/writing";
 
 export const prerender = true;
 
@@ -49,7 +50,9 @@ const cleanContent = (value: string, slug: string) => {
 
 const articleContent = cleanContent(post.content, post.slug);
 const metaDescription = articleSeoDescription(post.excerpt, articleContent);
-const socialImage = `/social/blog/${post.slug}.png`;
+const socialImage = `/social/blog/${post.slug}.png?v=writing-topics`;
+const related = relatedWriting(post);
+const format = writingFormat(post);
 ---
 
 <BaseLayout
@@ -64,14 +67,115 @@ const socialImage = `/social/blog/${post.slug}.png`;
   mobileBackLabel="Back to writing"
 >
   <article class="article">
-    <a class="eyebrow article-category" href={`/blog/?category=${encodeURIComponent(post.category)}`}>{post.category}</a>
+    <div class="article-writing-meta">
+      <a class="eyebrow article-category" href={`/blog/?category=${encodeURIComponent(post.category)}#writing-archive`}>{post.category}</a>
+      <a class="eyebrow article-category" href={`/blog/?format=${encodeURIComponent(format)}#writing-archive`}>{format}</a>
+    </div>
     <h1>{post.title}</h1>
     <time datetime={post.date}>{formatDate(post.date)}</time>
     <p class="lead">{post.excerpt}</p>
+    {post.whyItMatters && (
+      <aside class="article-takeaway" aria-labelledby="article-takeaway-title">
+        <h2 id="article-takeaway-title" class="eyebrow">Why it matters</h2>
+        <p>{post.whyItMatters}</p>
+      </aside>
+    )}
     <figure class="featured-image">
       <img src={post.featuredImage} alt={`${post.title} featured visual`} />
     </figure>
     <ArticleShare title={post.title} slug={post.slug} />
     <div class="article-content" set:html={articleContent} />
+    {related.length > 0 && (
+      <section class="article-related" aria-labelledby="article-related-title">
+        <h2 id="article-related-title">Keep reading.</h2>
+        <ul>
+          {related.map((item) => (
+            <li>
+              <a href={`/blog/${item.slug}/`}>
+                <span class="eyebrow">{writingFormat(item)} · {item.category}</span>
+                <strong>{item.title}</strong>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="article-writing-back" href="/blog/#writing-archive">Browse all writing ↗</a>
+      </section>
+    )}
   </article>
 </BaseLayout>
+
+<style>
+  .article-writing-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 18px;
+  }
+
+  .article-writing-meta .article-category {
+    margin: 0;
+  }
+
+  .article-takeaway {
+    background: rgba(255, 255, 255, 0.42);
+    border-inline-start: 2px solid var(--line-strong);
+    margin-block: 26px;
+    padding: 16px 20px;
+  }
+
+  .article-takeaway h2 {
+    margin: 0 0 6px;
+  }
+
+  .article-takeaway p {
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .article-related {
+    border-top: 1px solid var(--line-strong);
+    margin-block-start: clamp(40px, 7vw, 70px);
+    padding: 22px 0 0;
+  }
+
+  .article-related h2 {
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -0.05em;
+    line-height: 1.15;
+    margin: 0 0 14px;
+  }
+
+  .article-related ul {
+    display: grid;
+    gap: 10px;
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+  }
+
+  .article-related li a {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    display: grid;
+    gap: 5px;
+    padding: 12px 16px;
+  }
+
+  .article-related li a:hover {
+    background: white;
+    border-color: var(--line-strong);
+  }
+
+  .article-related .eyebrow {
+    margin: 0;
+  }
+
+  .article-writing-back {
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

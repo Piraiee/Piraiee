@@ -32,12 +32,12 @@ for (const [tone, artwork] of [["light", lightArtwork], ["dark", darkArtwork]]) 
     .toFile(fileURLToPath(new URL(`assets/brand/folded-p-${tone}.png`, publicDir)));
 }
 
-// Keep the original paper backgrounds on browser and home-screen icons
-// for contrast even when the surrounding UI has a custom theme.
+// Keep the original paper backgrounds on home-screen icons and the SEO
+// logo; the tab icon generator uses the transparent marks above.
 const cropArtwork = (source) => sharp(source)
   .extract({ left: 102, top: 144, width: 984, height: 984 })
   .removeAlpha();
-const sizes = [16, 32, 48, 192, 256, 512];
+const sizes = [192, 512];
 const pngs = new Map();
 
 for (const size of sizes) {
@@ -55,36 +55,5 @@ await cropArtwork(darkArtwork)
   .toFile(fileURLToPath(new URL("apple-touch-icon.png", publicDir)));
 
 await writeFile(new URL("favicon.png", publicDir), pngs.get(512));
-await writeFile(new URL("favicon-piraiee-light.png", publicDir), pngs.get(48));
 await writeFile(new URL("assets/brand/folded-p-logo.png", publicDir), pngs.get(512));
-await cropArtwork(darkArtwork)
-  .resize(48, 48)
-  .png({ compressionLevel: 9, palette: true })
-  .toFile(fileURLToPath(new URL("favicon-piraiee-dark.png", publicDir)));
-
-const icoSizes = [16, 32, 48, 256];
-const directorySize = 6 + icoSizes.length * 16;
-let offset = directorySize;
-const header = Buffer.alloc(directorySize);
-header.writeUInt16LE(0, 0);
-header.writeUInt16LE(1, 2);
-header.writeUInt16LE(icoSizes.length, 4);
-
-icoSizes.forEach((size, index) => {
-  const image = pngs.get(size);
-  const entry = 6 + index * 16;
-  header.writeUInt8(size === 256 ? 0 : size, entry);
-  header.writeUInt8(size === 256 ? 0 : size, entry + 1);
-  header.writeUInt8(0, entry + 2);
-  header.writeUInt8(0, entry + 3);
-  header.writeUInt16LE(1, entry + 4);
-  header.writeUInt16LE(32, entry + 6);
-  header.writeUInt32LE(image.length, entry + 8);
-  header.writeUInt32LE(offset, entry + 12);
-  offset += image.length;
-});
-
-await writeFile(
-  new URL("favicon.ico", publicDir),
-  Buffer.concat([header, ...icoSizes.map((size) => pngs.get(size))])
-);
+await import("./generate-browser-favicons.mjs");

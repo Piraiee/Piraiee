@@ -47,7 +47,7 @@ const metaTitle = seoTitleText(title);
 const metaDescription = seoDescription(description);
 const canonical = new URL(Astro.url.pathname, site.url).toString();
 const socialImage = new URL(image, site.url);
-if (socialImage.origin === site.url && socialImage.pathname.startsWith("/social/")) {
+if (socialImage.origin === site.url && socialImage.pathname.startsWith("/social/") && !socialImage.searchParams.has("v")) {
   socialImage.searchParams.set("v", "folded-p");
 }
 const absoluteImage = socialImage.toString();

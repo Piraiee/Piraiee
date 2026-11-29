@@ -1,8 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BackToTop from "../../components/BackToTop.astro";
-import { posts, writingCategories } from "../../data/posts";
+import { posts, writingCategories, writingFormats } from "../../data/posts";
 import { seo } from "../../data/seo";
+import { startHere, writingFormat } from "../../lib/writing";
 
 const formatDate = (date: string) => {
   const value = new Date(date + "T00:00:00");
@@ -32,7 +33,25 @@ const formatDate = (date: string) => {
     </p>
   </section>
 
-  <section class="writing-controls" aria-label="Search and filter writings">
+  <section class="writing-start" aria-labelledby="writing-start-title">
+    <div class="writing-start-heading">
+      <h2 id="writing-start-title">Start here.</h2>
+      <p>Three pieces on how markets move, what founders can use, and how ecosystems work up close.</p>
+    </div>
+    <div class="writing-start-grid">
+      {startHere.map(({ post, label, description }) => (
+        <a class="writing-start-card" href={`/blog/${post.slug}/`}>
+          <span class="eyebrow">{label}</span>
+          <h3>{post.title}</h3>
+          <p>{description}</p>
+          <span class="writing-card-arrow" aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="writing-controls" id="writing-archive" aria-labelledby="writing-archive-title">
+    <h2 id="writing-archive-title">Browse the archive.</h2>
     <div class="writing-search-row">
       <button
         class="writing-category-toggle"
@@ -58,9 +77,17 @@ const formatDate = (date: string) => {
         <input id="writing-search-input" type="search" placeholder="Search by company, topic, market, or keyword" autocomplete="off" />
       </div>
     </div>
+    <div class="writing-format-filters" role="group" aria-label="Filter by writing format">
+      <button class="is-active" type="button" data-writing-format="All" aria-pressed="true">All formats</button>
+      {writingFormats.map((format) => (
+        <button type="button" data-writing-format={format} aria-pressed="false">
+          {format === "Analysis" ? format : `${format}s`}
+        </button>
+      ))}
+    </div>
     <div class="writing-filter-head">
       <p class="eyebrow" id="writing-category-status">Browse by category</p>
-      <span id="writing-result-count">{posts.length} writings</span>
+      <span id="writing-result-count" role="status">{posts.length} writings</span>
     </div>
     <div class="writing-category-panel" id="writing-category-panel" hidden>
       <div class="writing-category-drawer-head">
@@ -69,10 +96,10 @@ const formatDate = (date: string) => {
           <span aria-hidden="true"></span>
         </button>
       </div>
-      <div class="writing-categories" role="list" aria-label="Writing categories">
-        <button class="is-active" type="button" data-category="All"><span>All categories</span></button>
+      <div class="writing-categories" role="group" aria-label="Writing categories">
+        <button class="is-active" type="button" data-category="All" aria-pressed="true"><span>All categories</span></button>
         {writingCategories.map((category) => (
-          <button type="button" data-category={category}><span>{category}</span></button>
+          <button type="button" data-category={category} aria-pressed="false"><span>{category}</span></button>
         ))}
       </div>
       <div class="writing-category-scroll-cue" aria-hidden="true"><span></span></div>
@@ -85,11 +112,12 @@ const formatDate = (date: string) => {
         class="post-row"
         href={`/blog/${post.slug}/`}
         data-category={post.category}
+        data-format={writingFormat(post)}
         data-title={post.title}
         data-date={formatDate(post.date)}
-        data-search={`${post.title} ${post.category} ${post.excerpt} ${post.content.replace(/<[^>]+>/g, " ")}`.toLowerCase()}
+        data-search={`${post.title} ${post.category} ${writingFormat(post)} ${post.excerpt} ${post.content.replace(/<[^>]+>/g, " ")}`.toLowerCase()}
       >
-        <span>{post.category}</span>
+        <span class="writing-row-meta">{post.category}<small>{writingFormat(post)}</small></span>
         <strong>{post.title}</strong>
         <p>{post.excerpt} <span class="post-read-more">Read more</span></p>
         <time datetime={post.date}>{formatDate(post.date)}</time>
@@ -99,9 +127,129 @@ const formatDate = (date: string) => {
   <p class="writing-empty" id="writing-empty" hidden>No writings match this search yet.</p>
   <BackToTop />
 
+  <style>
+    .writing-start {
+      max-width: 1180px;
+      padding-block: clamp(40px, 6vw, 72px);
+    }
+
+    .writing-start-heading {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .writing-start h2,
+    #writing-archive-title {
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: clamp(30px, 4vw, 50px);
+      letter-spacing: -0.055em;
+      line-height: 1;
+      margin: 0;
+    }
+
+    .writing-start-heading p {
+      margin: 0;
+    }
+
+    .writing-start-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .writing-start-card {
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      display: grid;
+      gap: 14px;
+      grid-template-rows: auto auto 1fr auto;
+      min-width: 0;
+      padding: clamp(18px, 2.4vw, 28px);
+    }
+
+    .writing-start-card:hover {
+      background: white;
+      border-color: var(--muted-2);
+    }
+
+    .writing-start-card .eyebrow {
+      margin: 0;
+    }
+
+    .writing-start-card h3 {
+      font-family: var(--display);
+      font-size: clamp(20px, 2.3vw, 29px);
+      font-weight: 760;
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+    }
+
+    .writing-start-card p {
+      font-size: 15px;
+      margin: 0;
+    }
+
+    .writing-card-arrow {
+      color: var(--ink);
+      justify-self: end;
+      line-height: 1;
+    }
+
+    #writing-archive {
+      scroll-margin-top: 90px;
+    }
+
+    .writing-format-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .writing-format-filters button {
+      background: transparent;
+      border-color: var(--line-strong);
+      box-shadow: none;
+      color: var(--ink);
+      font-size: 13px;
+      min-height: 42px;
+      padding: 6px 14px;
+    }
+
+    .writing-format-filters button:hover {
+      border-color: var(--ink);
+      transform: none;
+    }
+
+    .writing-format-filters button.is-active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: white;
+    }
+
+    .writing-row-meta small {
+      color: var(--muted);
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0;
+      margin-top: 4px;
+      text-transform: none;
+    }
+
+    @media (max-width: 720px) {
+      .writing-start-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
   <script>
     const searchInput = document.querySelector<HTMLInputElement>("#writing-search-input");
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".writing-categories button"));
+    const formatButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-writing-format]"));
     const rows = Array.from(document.querySelectorAll<HTMLElement>(".post-row"));
     const count = document.querySelector<HTMLElement>("#writing-result-count");
     const categoryStatus = document.querySelector<HTMLElement>("#writing-category-status");
@@ -119,6 +267,7 @@ const formatDate = (date: string) => {
     const railPreviewMeta = railPreview?.querySelector<HTMLElement>("span");
     const railSteps = Array.from(document.querySelectorAll<HTMLElement>("[data-rail-step]"));
     let activeCategory = "All";
+    let activeFormat = "All";
     let visibleRows = rows;
     let isDraggingRail = false;
     let isDraggingCategories = false;
@@ -216,8 +365,9 @@ const formatDate = (date: string) => {
 
       rows.forEach((row) => {
         const categoryMatch = activeCategory === "All" || row.dataset.category === activeCategory;
+        const formatMatch = activeFormat === "All" || row.dataset.format === activeFormat;
         const queryMatch = !query || (row.dataset.search || "").includes(query);
-        const shouldShow = Boolean(categoryMatch && queryMatch);
+        const shouldShow = Boolean(categoryMatch && formatMatch && queryMatch);
         row.hidden = !shouldShow;
         if (shouldShow) visibleRows.push(row);
       });
@@ -233,12 +383,34 @@ const formatDate = (date: string) => {
       updateRail();
     };
 
+    const selectCategory = (category: string) => {
+      activeCategory = category;
+      for (const button of buttons) {
+        const active = button.dataset.category === category;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+    };
     buttons.forEach((button) => {
       button.addEventListener("click", () => {
-        activeCategory = button.dataset.category || "All";
-        buttons.forEach((item) => item.classList.toggle("is-active", item === button));
+        selectCategory(button.dataset.category || "All");
         applyFilters();
         if (isMobileFilter()) setCategoryPanel(false);
+      });
+    });
+
+    const selectFormat = (format: string) => {
+      activeFormat = format;
+      for (const button of formatButtons) {
+        const active = button.dataset.writingFormat === format;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+    };
+    formatButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectFormat(button.dataset.writingFormat || "All");
+        applyFilters();
       });
     });
 
@@ -301,14 +473,11 @@ const formatDate = (date: string) => {
       }
     });
 
-    const requestedCategory = new URLSearchParams(window.location.search).get("category");
-    if (requestedCategory) {
-      const requestedButton = buttons.find((button) => button.dataset.category === requestedCategory);
-      if (requestedButton) {
-        activeCategory = requestedCategory;
-        buttons.forEach((button) => button.classList.toggle("is-active", button === requestedButton));
-      }
-    }
+    const queryParams = new URLSearchParams(window.location.search);
+    const requestedFormat = queryParams.get("format");
+    if (requestedFormat && formatButtons.some((button) => button.dataset.writingFormat === requestedFormat)) selectFormat(requestedFormat);
+    const requestedCategory = queryParams.get("category");
+    if (requestedCategory && buttons.some((button) => button.dataset.category === requestedCategory)) selectCategory(requestedCategory);
     applyFilters();
     requestAnimationFrame(updateCategoryCue);
   </script>
