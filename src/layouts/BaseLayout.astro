@@ -144,6 +144,7 @@ const jsonLd = {
     <meta name="description" content={metaDescription} />
     <meta name="robots" content={robots} />
     <meta name="author" content={site.name} />
+    {pathname === "/" && <meta name="facebook-domain-verification" content="j1bxs7ui7ctitnrypi1hd56avd40rg" />}
     <link rel="canonical" href={canonical} />
     <SiteIcons />
     <link rel="preconnect" href="https://challenges.cloudflare.com" />
